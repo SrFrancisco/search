@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+    body{font-family: "Roboto Slab", sans-serif;}
+    .container{max-width: 800px; margin-left: auto; margin-right: auto; padding-left: 5px; padding-right: 5px;}
+</style>
+<script src="/static/htmx.min.js"></script>
+<div class="container">
+    <div style="border-bottom: 1px solid black;">
+        <a>Code Search</a>
+    </div>
+    <div id="logo" style="text-align: center; margin-top: 30px; margin-bottom: 30px;">
+        <div style="background-color:lavender; padding: 20px 10px; border-radius: 5px;"><svg xmlns="http://www.w3.org/2000/svg" width="80px" height="80px" fill="currentColor" class="bi bi-search" viewBox="0 0 16 16">
+            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+        </svg>
+    <h2 style="margin-top: 10px; margin-bottom: 0">Procurar código em todos os repositórios</h2>
+    </div>
+    </div>
+    <form style="margin-top: 10px;">
+        <div style="width: 100%; display: flex; flex-direction: row; align-items: stretch; align-items: stretch; gap: 10px;">
+            <input type="text" style="height: 25px; flex: 1; /*border-radius: 5px 0px 0px 5px; border: 1px solid gray; border-right: 0; background-color: white;*/" placeholder="Code search" type="search"
+            name="search"
+            hx-post="/search"
+            hx-trigger="input changed delay:500ms, keyup[key=='Enter'], load"
+            hx-target="#search-results"
+            id="searchInput"
+            >
+            <select style="/*border-radius: 0 5px 5px 0; border: 1px solid gray; background-color: white;*/">
+                <option value="teste">📄 Full-Text</option>
+                <option value="">Methods</option>
+                <option>Classes</option>
+            </select>
+        </div>
+    </form>
+    <div style="text-align: center; margin-top: 40px;" id="info_text">
+        <blockquote style="color: gray;"><i>Standards are paper. I use paper to wipe my butt every day. That's how much that paper is worth.</i><br>Linus Torvalds</blockquote>
+        <p>Repositórios indexados: 100</p>
+        <p>Linhas de código lidas: 100</p>
+        <p>Commits: 100</p>
+        <p>Última indexação: 10/03/25</p>
+    </div>
+    <div id="search-results"></div>
+</div>
+
+<script>
+    const textInputElem = document.getElementById('searchInput');
+    function toggle(){
+        document.getElementById('info_text').style.display = 'none';
+        document.getElementById('logo').style.display = 'none';
+
+    }
+    textInputElem.addEventListener("keydown", toggle, {once: true});
+</script>
+<script>
+    
+</script>
+</body>
+</html>
