@@ -58,7 +58,7 @@ def search_route():
         
         #lexer = get_lexer_for_filename(result[1].split("/")[-1].split(":")[0])
         #result[2] = highlight(result[2],lexer, HtmlFormatter(nowrap=True))
-        complete_str+='<li><p class="file">{}<a class="lang lang-{}">{}</a></p><code>{}</code></li>'.format(result[1],programming_lang,programming_lang, result[2].replace(query,"<span class=\"mark\">"+query+"</span>"))
+        complete_str+='<li><p class="file"><span class="repo">{}</span>{}<a class="lang lang-{}">{}</a></p><code>{}</code></li>'.format(result[3],result[1],programming_lang,programming_lang, result[2].replace(query,"<span class=\"mark\">"+query+"</span>"))
     complete_str+="</ul>"
     warning=""
     if lqe >= 1000:

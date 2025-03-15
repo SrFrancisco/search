@@ -10,6 +10,8 @@ import cProfile
 def get_files(search_path=["/home/francisco/repos/esof-clone"], allowed_extensions=("cs","c","cc","cpp","py","js","java","mzn","ts","Makefile","h")):
     discovered_files = list()
     for search_path__ in search_path:
+        tld = search_path__.split("/")[-1] if search_path__[-1] != "/" else search_path__.split("/")[-2]
+        #print(">",tld)
         print("\tA procurar em", search_path__)
         for root, subdirs, files in os.walk(search_path__):
             exceptions = ("venv",".venv","bin","debug","obj",".vs",".idea",".git",".cache","node_modules","CMakeFiles","build","docs","dist",".cmake")
@@ -24,9 +26,9 @@ def get_files(search_path=["/home/francisco/repos/esof-clone"], allowed_extensio
                     #print("--",root)
                     split = file.split(".")
                     if split[-1] in allowed_extensions and file not in ("package-lock.json","compile_commands.json"):
-                        discovered_files.append(os.path.join(root,file))
+                        discovered_files.append((os.path.join(root,file),tld))
                         #print("Found",len(discovered_files),"files", end='\r')
-            else: print("Skipped", root)  
+            #else: print("Skipped", root)  
     return discovered_files
 
 def find_ngrams(input_list, n):

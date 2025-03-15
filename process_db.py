@@ -51,12 +51,14 @@ def build_index(search_path=[]):
     input("(qqr letra)")
     total = len(files)
     #print(files)
-    for file_path in files:
-        print("[{}%] file: {}".format(str(math.ceil((counter/total)*100)),file_path), end='\r')
+    for file_path_pair in files:
+        file_path = file_path_pair[0]
+        tld = file_path_pair[1]
+
+        print("[{}%] file: {}".format(str(math.floor((counter/total)*100)),file_path))
         fd = open(file_path, mode='r')
         lines = fd.readlines()
         fd.close()
-
         # parse
         line_no=1
         for line in lines:
@@ -64,7 +66,7 @@ def build_index(search_path=[]):
                 ngram = ''.join(tup)
                 #print("> ",ngram,file_path+":"+str(line_no),line,"TESTE")
                 #query("INSERT OR IGNORE INTO code VALUES (?,?,?,?)", ngram,file_path+":"+str(line_no),line,"TESTE")
-                data_to_insert += [(ngram,file_path+":"+str(line_no),line.replace("<","&lt;").replace(">","&gt;"),"TESTE")]
+                data_to_insert += [(ngram,file_path+":"+str(line_no),line.replace("<","&lt;").replace(">","&gt;"),tld)]
                 #if ngram not in data:
                 #    data[ngram]=[file_path+":"+str(line_no)]
                 #else:
