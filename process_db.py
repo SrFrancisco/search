@@ -94,9 +94,9 @@ def query_index(query:str,repo=None) -> list:
         ngram = ''.join(tup)
         if firstRun:
             if not repo:
-                result = query_db("SELECT ngram,file,lines_text,repo FROM code JOIN code_files WHERE ngram=?", ngram)
+                result = query_db("SELECT * FROM code WHERE ngram=?", ngram)
                 #result = query_db("SELECT ngram,file,code_files.lines_text,repo FROM code JOIN code_files ON code.lines_text=code_files.id WHERE ngram=?", ngram)
-            else: result = query_db("SELECT ngram,file,lines_text,repo FROM code JOIN code_files WHERE ngram=? AND repo=?", ngram,repo)
+            else: result = query_db("SELECT * FROM code WHERE ngram=? AND repo=?", ngram,repo)
             if len(result) > 0:
                 candidates = result 
                 for can in candidates:
