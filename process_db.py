@@ -86,14 +86,17 @@ def build_index(search_path=[]):
 def query_index(query_:str):
     print(query_db("SELECT * FROM code WHERE ngram=?", query_))
 
-def query_index(query:str) -> list:
+def query_index(query:str,repo=None) -> list:
     candidates = list()
     cand_file = list()
     firstRun = True
     for tup in find_ngrams(list(query), 3):
         ngram = ''.join(tup)
         if firstRun:
-            result = query_db("SELECT * FROM code WHERE ngram=?", ngram)
+            if not repo:
+                result = query_db("SELECT ngram,file,lines_text,repo FROM code JOIN code_files WHERE ngram=?", ngram)
+                #result = query_db("SELECT ngram,file,code_files.lines_text,repo FROM code JOIN code_files ON code.lines_text=code_files.id WHERE ngram=?", ngram)
+            else: result = query_db("SELECT ngram,file,lines_text,repo FROM code JOIN code_files WHERE ngram=? AND repo=?", ngram,repo)
             if len(result) > 0:
                 candidates = result 
                 for can in candidates:
@@ -105,7 +108,11 @@ def query_index(query:str) -> list:
             conn = sqlite3.connect('data.db')
             conn.row_factory = lambda cursor, row: row[0]
             c = conn.cursor()
-            result = c.execute("SELECT file FROM code WHERE ngram=?", (ngram,)).fetchall()
+            if not repo:
+                result = c.execute("SELECT file FROM code WHERE ngram=?", (ngram,)).fetchall()
+            else:
+                result = c.execute("SELECT file FROM code WHERE ngram=? AND repo=?", (ngram,repo)).fetchall()
+
 
             if len(result) > 0:
                 cand_file = list(set(cand_file) & set(result))

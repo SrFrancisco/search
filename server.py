@@ -25,7 +25,8 @@ lexers = {
     "java": JavaLexer(),
     "cs": CSharpLexer(),
     "json": Json5Lexer(),
-    "Makefile":MakefileLexer()
+    "Makefile":MakefileLexer(),
+    "py":PythonLexer()
 }
 
 
@@ -37,10 +38,15 @@ def main_route():
 def search_route():
     start_time = time.time()
     query = request.form.get("search")
+    repo = None
+    if query[0:5] == "repo:":
+        repo = query.split(":")[1].split(' ')[0]
+        query = query[5:].split(" ",maxsplit=1)[1]
+    
     if len(query) < 3:
         return ""
     complete_str = "<ul>"
-    qe = query_index(query)
+    qe = query_index(query,repo)
     lqe = len(qe)
     for result in (qe):
         #TODO: do this index-side!
