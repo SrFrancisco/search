@@ -1,0 +1,135 @@
+from process import get_files, find_ngrams
+import sys
+import math
+import sqlite3
+
+def query_db(query: str, *params):
+        db_conn = None
+        cursor = None
+        #print("==== QUERY!", query)
+        if not "DELETE FROM" in query and not "INSERT INTO" in query and not "INSERT OR IGNORE" in query and not "UPDATE" in query or "RETURNING" in query:
+            # Only going to select
+            # NOTE: DO NOT CHANGE THE CONDITION TO SELECT AS IT CAN BE USED
+            #       IN NESTED QUARIES
+            try:
+                db_conn = sqlite3.connect('data.db', detect_types=sqlite3.PARSE_DECLTYPES|sqlite3.PARSE_COLNAMES)
+                cursor = db_conn.cursor()
+                cursor.execute(query, params)
+                #return cursor.fetchall()
+                return [list(row) for row in cursor.fetchall()]
+            except Exception as e:
+                # needs to be passed on
+                raise Exception(e.args)
+            finally:
+                if cursor is not None and db_conn is not None:
+                    if "RETURNING" in query:
+                        db_conn.commit()
+                    cursor.close()
+                    db_conn.close()
+        else:
+            try:
+                db_conn = sqlite3.connect('data.db', detect_types=sqlite3.PARSE_DECLTYPES|sqlite3.PARSE_COLNAMES)
+                cursor = db_conn.cursor()
+                cursor.execute(query, params)
+            except Exception as e:
+                # needs to be passed on
+                raise Exception(e.args)
+            finally:
+                db_conn.commit()
+                cursor.close()
+                db_conn.close()
+
+def build_index(search_path=""):
+    data = dict()
+    data_to_insert = list()
+    counter = 0
+    if search_path == "":
+        files = get_files()
+    else:
+        files = get_files(search_path)
+    print("Vou indexar {} ficheiros. Continuar?".format(len(files)))
+    input("(qqr letra)")
+    total = len(files)
+    #print(files)
+    for file_path in files:
+        print("[{}%] file: {}".format(str(math.ceil((counter/total)*100)),file_path), end='\r')
+        fd = open(file_path, mode='r')
+        lines = fd.readlines()
+        fd.close()
+
+        # parse
+        line_no=1
+        for line in lines:
+            for tup in find_ngrams(list(line), 3):
+                ngram = ''.join(tup)
+                #print("> ",ngram,file_path+":"+str(line_no),line,"TESTE")
+                #query("INSERT OR IGNORE INTO code VALUES (?,?,?,?)", ngram,file_path+":"+str(line_no),line,"TESTE")
+                data_to_insert += [(ngram,file_path+":"+str(line_no),line,"TESTE")]
+                #if ngram not in data:
+                #    data[ngram]=[file_path+":"+str(line_no)]
+                #else:
+                #    #if file_path not in data[ngram]:
+                #    data[ngram].append(file_path+":"+str(line_no))
+            line_no+=1
+
+        counter += 1
+
+    db_conn = sqlite3.connect('data.db', detect_types=sqlite3.PARSE_DECLTYPES|sqlite3.PARSE_COLNAMES)
+    print()
+    print("Inserting...")
+    db_conn.executemany("INSERT OR IGNORE INTO code VALUES (?,?,?,?)", data_to_insert)
+    db_conn.commit()
+    return data
+
+def query_index(query_:str):
+    print(query_db("SELECT * FROM code WHERE ngram=?", query_))
+
+def query_index(query:str) -> list:
+    candidates = list()
+    cand_file = list()
+    firstRun = True
+    for tup in find_ngrams(list(query), 3):
+        ngram = ''.join(tup)
+        if firstRun:
+            result = query_db("SELECT * FROM code WHERE ngram=?", ngram)
+            if len(result) > 0:
+                candidates = result 
+                for can in candidates:
+                    cand_file += [can[1]]
+                firstRun = False
+        else:
+            #result = query_db("SELECT file FROM code WHERE ngram=?", ngram)
+            
+            conn = sqlite3.connect('data.db')
+            conn.row_factory = lambda cursor, row: row[0]
+            c = conn.cursor()
+            result = c.execute("SELECT file FROM code WHERE ngram=?", (ngram,)).fetchall()
+
+            if len(result) > 0:
+                cand_file = list(set(cand_file) & set(result))
+                
+    
+    return [x for x in candidates if x[1] in cand_file and query in x[2]]
+
+
+def save_idex():
+    pass
+
+
+if __name__=='__main__':
+    if len(sys.argv) > 1 and sys.argv[1]=='index':
+        path = sys.argv[2] if len(sys.argv)>2 else ""
+        index = build_index(path)
+        #save_index(index)
+    #else:
+        #index = load_index()
+    #print(index)
+    #load_index_mmap()
+
+    while True:
+        query = input("> ")
+        result = query_index(query)
+        for res in result:
+            print("- "+res[2] )
+        print()
+        print(len(result))

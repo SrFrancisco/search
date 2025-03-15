@@ -7,16 +7,12 @@ import sys
 import time
 import cProfile
 
-#SEARCH_PATH="/home/francisco/repos/dad/proj"
-SEARCH_PATH="/home/francisco/repos/esof-clone"
-ALLOWED_EXTENSIONS=("cs","c","cc","cpp","py","js","java","mzn","ts","json")
-
-def get_files():
+def get_files(search_path="/home/francisco/repos/esof-clone", allowed_extensions=("cs","c","cc","cpp","py","js","java","mzn","ts","json")):
     discovered_files = list()
-    for root, subdirs, files in os.walk(SEARCH_PATH):
+    for root, subdirs, files in os.walk(search_path):
         for file in files:
             split = file.split(".")
-            if len(split)>1 and split[-1] in ALLOWED_EXTENSIONS:
+            if len(split)>1 and split[-1] in allowed_extensions:
                 discovered_files.append(os.path.join(root,file))
                 print("Found",len(discovered_files),"files", end='\r')  
     return discovered_files
