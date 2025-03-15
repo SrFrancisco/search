@@ -28,19 +28,25 @@
        position: relative;
         top: 3px;
         margin-right: 4px;
-        box-shadow: rgba(50, 50, 93, 0.25) 0px 3px 6px -1px inset, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px inset;
+        box-shadow: rgba(0, 0, 0, 0.25) 0px 3px 6px -1px inset, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px inset;
     }
     .mark{background-color: yellow;}
     .warning{background-color: orange; border: 1px solid rgb(203, 112, 0);
         display: flex;
         align-items: center;}
-    .lang-py::before{background-color: blue;}
+    .lang-py::before{background-color: #3572a5;}
     .file{margin-bottom: 10px; margin-top: 0;}
     .warn-ico{
         font-size: 1.7em;
         margin-right: 5px;
         margin-left: 5px;
     }
+    .lang-cpp::before, .lang-cc::before {background-color: #f34b7d;}
+    .lang-c::before,.lang-h::before{background-color: #555555;}
+    .lang-cs::before{background-color: #178600;}
+    .lang-java::before{background-color: #b07219;}
+    .lang-Makefile::before{background-color: #427819;}
+    .lang-ts::before{background-color: #3178c6;}
 </style>
 <script src="/static/htmx.min.js"></script>
 <div class="container">

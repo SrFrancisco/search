@@ -9,6 +9,7 @@ from pygments.lexers.c_cpp import CLexer, CppLexer
 from pygments.lexers.jvm import JavaLexer
 from pygments.lexers.dotnet import CSharpLexer
 from pygments.lexers.json5 import Json5Lexer
+from  pygments.lexers.make import MakefileLexer
 import time
 
 app = Flask(__name__)
@@ -23,7 +24,8 @@ lexers = {
     "cc": cpplex,
     "java": JavaLexer(),
     "cs": CSharpLexer(),
-    "json": Json5Lexer()
+    "json": Json5Lexer(),
+    "Makefile":MakefileLexer()
 }
 
 
@@ -42,8 +44,8 @@ def search_route():
     lqe = len(qe)
     for result in (qe):
         #TODO: do this index-side!
-        result[2] = result[2].replace("<","&lt;").replace(">","&gt;")
-        programming_lang = result[1].split(".")[-1].split(":")[0]
+        #result[2] = result[2].replace("<","&lt;").replace(">","&gt;")
+        programming_lang = result[1].split(".")[-1].split(":")[0] if '.' in result[1] else result[1].split("/")[-1].split(":")[0]
         if programming_lang in lexers and lqe < 1000:
             #print(type(lexers[programming_lang]))  
             result[2] = highlight(result[2], lexers[programming_lang], HtmlFormatter(nowrap=True))  

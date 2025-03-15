@@ -39,11 +39,11 @@ def query_db(query: str, *params):
                 cursor.close()
                 db_conn.close()
 
-def build_index(search_path=""):
+def build_index(search_path=[]):
     data = dict()
     data_to_insert = list()
     counter = 0
-    if search_path == "":
+    if len(search_path)==0:
         files = get_files()
     else:
         files = get_files(search_path)
@@ -64,7 +64,7 @@ def build_index(search_path=""):
                 ngram = ''.join(tup)
                 #print("> ",ngram,file_path+":"+str(line_no),line,"TESTE")
                 #query("INSERT OR IGNORE INTO code VALUES (?,?,?,?)", ngram,file_path+":"+str(line_no),line,"TESTE")
-                data_to_insert += [(ngram,file_path+":"+str(line_no),line,"TESTE")]
+                data_to_insert += [(ngram,file_path+":"+str(line_no),line.replace("<","&lt;").replace(">","&gt;"),"TESTE")]
                 #if ngram not in data:
                 #    data[ngram]=[file_path+":"+str(line_no)]
                 #else:
@@ -117,19 +117,16 @@ def save_idex():
 
 
 if __name__=='__main__':
-    if len(sys.argv) > 1 and sys.argv[1]=='index':
-        path = sys.argv[2] if len(sys.argv)>2 else ""
-        index = build_index(path)
-        #save_index(index)
-    #else:
-        #index = load_index()
-    #print(index)
-    #load_index_mmap()
-
-    while True:
-        query = input("> ")
-        result = query_index(query)
-        for res in result:
-            print("- "+res[2] )
-        print()
-        print(len(result))
+    if len(sys.argv) > 1: 
+        if sys.argv[1]=='index':
+            path = sys.argv[2:] if len(sys.argv)>2 else ""
+            index = build_index(path)
+            print("== DONE! ==")
+        elif sys.argv[1]=="cli":
+            while True:
+                query = input("> ")
+                result = query_index(query)
+                for res in result:
+                    print("- "+res[2] )
+                print()
+                print(len(result))
