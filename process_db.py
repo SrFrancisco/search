@@ -2,6 +2,7 @@ from process import get_files, find_ngrams
 import sys
 import math
 import sqlite3
+import zlib
 
 def query_db(query: str, *params):
         db_conn = None
@@ -66,7 +67,8 @@ def build_index(search_path=[]):
                 ngram = ''.join(tup)
                 #print("> ",ngram,file_path+":"+str(line_no),line,"TESTE")
                 #query("INSERT OR IGNORE INTO code VALUES (?,?,?,?)", ngram,file_path+":"+str(line_no),line,"TESTE")
-                data_to_insert += [(ngram,file_path+":"+str(line_no),line.replace("<","&lt;").replace(">","&gt;"),tld)]
+                line__ = line.replace("<","&lt;").replace(">","&gt;")
+                data_to_insert += [(ngram,file_path+":"+str(line_no),zlib.compress(line__.encode('utf-8')).hex(),tld)]
                 #if ngram not in data:
                 #    data[ngram]=[file_path+":"+str(line_no)]
                 #else:
@@ -94,9 +96,9 @@ def query_index(query:str,repo=None) -> list:
         ngram = ''.join(tup)
         if firstRun:
             if not repo:
-                result = query_db("SELECT * FROM code WHERE ngram=?", ngram)
+                result = query_db("SELECT * FROM code WHERE ngram=? LIMIT 2000", ngram)
                 #result = query_db("SELECT ngram,file,code_files.lines_text,repo FROM code JOIN code_files ON code.lines_text=code_files.id WHERE ngram=?", ngram)
-            else: result = query_db("SELECT * FROM code WHERE ngram=? AND repo=?", ngram,repo)
+            else: result = query_db("SELECT * FROM code WHERE ngram=? AND repo=? LIMIT 5000", ngram,repo)
             if len(result) > 0:
                 candidates = result 
                 for can in candidates:
@@ -117,8 +119,15 @@ def query_index(query:str,repo=None) -> list:
             if len(result) > 0:
                 cand_file = list(set(cand_file) & set(result))
                 
-    
-    return [x for x in candidates if x[1] in cand_file and query in x[2]]
+    retur_lst = list()
+    for can in candidates:
+        if can[1] in cand_file:
+            #print(can[2])
+            can[2] = zlib.decompress(bytes.fromhex(can[2])).decode("utf-8")
+            if query in can[2]:
+                retur_lst.append(can)
+    return retur_lst
+    #return [x for x in candidates if x[1] in cand_file and query in x[2]]
 
 
 def save_idex():

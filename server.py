@@ -11,6 +11,7 @@ from pygments.lexers.dotnet import CSharpLexer
 from pygments.lexers.json5 import Json5Lexer
 from  pygments.lexers.make import MakefileLexer
 import time
+import zlib
 
 app = Flask(__name__)
 #app.wsgi_app = ProfilerMiddleware(app.wsgi_app,profile_dir="profile")
@@ -26,7 +27,8 @@ lexers = {
     "cs": CSharpLexer(),
     "json": Json5Lexer(),
     "Makefile":MakefileLexer(),
-    "py":PythonLexer()
+    "py":PythonLexer(),
+    "h":cpplex
 }
 
 
@@ -52,6 +54,7 @@ def search_route():
         #TODO: do this index-side!
         #result[2] = result[2].replace("<","&lt;").replace(">","&gt;")
         programming_lang = result[1].split(".")[-1].split(":")[0] if '.' in result[1] else result[1].split("/")[-1].split(":")[0]
+        #result[2] = zlib.decompress(bytes.fromhex(result[2]))
         if programming_lang in lexers and lqe < 1000:
             #print(type(lexers[programming_lang]))  
             result[2] = highlight(result[2], lexers[programming_lang], HtmlFormatter(nowrap=True))  
@@ -69,6 +72,8 @@ def search_route():
     warning=""
     if lqe >= 1000:
         warning+="<p class=\"warning\"><i class=\"warn-ico bi bi-cone-striped\"></i> Code was not highlighted due to large amount of results</p>"
+    if lqe == 2000:
+        warning+="<p class=\"warning red\"><i class=\"warn-ico bi bi-exclamation-octagon\"></i> Results were truncated to 2000. This can be changed in SQL query</p>"
     print(query,":",time.time() - start_time)
     print("-----------")
     return "<h1>Result: {} ({})</h1>".format(query,lqe)+warning+complete_str
